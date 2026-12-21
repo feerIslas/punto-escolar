@@ -5,7 +5,7 @@ Aplicación móvil para que los clientes de la papelería **Punto Escolar** apar
 Proyecto de la Actividad Integradora de *Programación de Aplicaciones Móviles* (UDEMEX, 2026).
 
 - **Demo web (modo demostración, datos en el navegador):** https://feerislas.github.io/punto-escolar/
-- **APK firmado para Android:** sección [Releases](https://github.com/feerIslas/punto-escolar/releases)
+- **APK firmado para Android:** https://feerislas.github.io/punto-escolar/descargas/
 - PIN del personal en modo demostración: `2468`
 
 ## Funciones
