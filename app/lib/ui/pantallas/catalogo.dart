@@ -72,13 +72,25 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
     if (!vm.cargando && vm.productos.isEmpty) {
       return const MensajeCentral(icono: Icons.search_off, texto: 'No encontramos productos con ese filtro.');
     }
+    // Diseño adaptable: en teléfonos, una columna; en tabletas (≥ 700 px de
+    // ancho), una cuadrícula para aprovechar el espacio.
     return RefreshIndicator(
       onRefresh: vm.cargar,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-        itemCount: vm.productos.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
-        itemBuilder: (context, i) => _TarjetaProducto(vm.productos[i]),
+      child: LayoutBuilder(
+        builder: (context, c) => c.maxWidth >= 700
+            ? GridView.builder(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 420, mainAxisExtent: 118, crossAxisSpacing: 8, mainAxisSpacing: 8),
+                itemCount: vm.productos.length,
+                itemBuilder: (context, i) => _TarjetaProducto(vm.productos[i]),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                itemCount: vm.productos.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, i) => _TarjetaProducto(vm.productos[i]),
+              ),
       ),
     );
   }
