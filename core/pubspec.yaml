@@ -1,0 +1,8 @@
+name: punto_escolar_core
+description: Modelos y reglas de negocio compartidas entre la app y el servidor de Punto Escolar.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.14.0
+dev_dependencies:
+  test: ^1.25.0

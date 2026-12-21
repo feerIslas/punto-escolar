@@ -1,0 +1,15 @@
+name: punto_escolar_servidor
+description: API REST de Punto Escolar (Dart + shelf + SQLite).
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.14.0
+dependencies:
+  punto_escolar_core:
+    path: ../core
+  shelf: ^1.4.0
+  shelf_router: ^1.1.0
+  sqlite3: ^2.4.0
+dev_dependencies:
+  test: ^1.25.0
+  http: ^1.2.0

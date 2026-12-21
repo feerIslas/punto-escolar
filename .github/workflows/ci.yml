@@ -1,0 +1,78 @@
+# Integración continua: en cada push se analizan y prueban los tres
+# paquetes y se compilan los artefactos de Android, web e iOS.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  pruebas:
+    name: Análisis y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Núcleo compartido
+        working-directory: core
+        run: dart pub get && dart analyze && dart test
+      - name: Servidor (API REST + SQLite)
+        working-directory: servidor
+        run: dart pub get && dart analyze && dart test
+      - name: App (pruebas de widgets)
+        working-directory: app
+        run: flutter pub get && flutter analyze && flutter test
+
+  android:
+    name: APK y AAB (Android)
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # Sin key.properties el build de release se firma con la llave de depuración;
+      # la versión firmada para tienda se publica en Releases.
+      - working-directory: app
+        run: flutter build apk --release && flutter build appbundle --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: |
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/bundle/release/app-release.aab
+
+  ios:
+    name: Compilación iOS sin firma
+    needs: pruebas
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # Para un IPA instalable se requiere una cuenta del Apple Developer Program
+      # (certificado y perfil de aprovisionamiento). Aquí solo se valida que compile.
+      - working-directory: app
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr punto_escolar_sin_firma.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-sin-firma
+          path: app/punto_escolar_sin_firma.ipa
